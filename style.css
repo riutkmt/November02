@@ -1554,17 +1554,66 @@ button {
 }
 
 
-/* PAPER ITEMS 2段スライダー */
 
-.paper-sliders {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+
+/* =====================
+   CONTACT LINKS
+===================== */
+
+.contact-links {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    margin-top: 30px;
 }
+
+.contact-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+}
+
+.contact-label {
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    color: #777;
+}
+
+.contact-item a {
+    font-size: 15px;
+}
+
+/* スマホ */
 
 @media (max-width: 701px) {
-  .paper-sliders {
-    gap: 8px;
-  }
+
+    .contact-item a {
+        font-size: 13px;
+    }
+
+    .contact-label {
+        font-size: 10px;
+    }
+
 }
 
+/* =====================
+   HOME PROCESS CARD
+===================== */
+
+@media (min-width: 702px) {
+
+    .home-card-wide {
+        grid-column: 1 / -1;
+    }
+
+    .home-card-wide img {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        object-position: center;
+    }
+
+}
