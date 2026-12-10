@@ -66,37 +66,37 @@
 
         <!-- 作品01 -->
         <a href="packaging.html" class="work-item">
-            <img src="images/packing01.png" alt="Welcome Poster">
+            <img src="images/packing01.WEBP" alt="Welcome Poster">
             <p>PACKAGING</p>
         </a>
 
         <!-- 作品02 -->
         <a href="profilebook.html" class="work-item">
-            <img src="images/sassi1.png" alt="profilebook">
+            <img src="images/sassi1.WEBP" alt="profilebook">
             <p>PROFILE BOOK</p>
         </a>
 
         <!-- 作品03 -->
         <a href="menucards.html" class="work-item">
-            <img src="images/menu1.png" alt="menucards">
+            <img src="images/menu1.WEBP" alt="menucards">
             <p>MENU CARDS</p>
         </a>
 
         <!-- 作品04 -->
         <a href="seatingchart.html" class="work-item">
-            <img src="images/sekizi01.jpg" alt="seatingchart">
+            <img src="images/sekizi01.WEBP" alt="seatingchart">
             <p>SEATING CHART</p>
         </a>
 
         <!-- 作品05 -->
         <a href="placecards.html" class="work-item">
-            <img src="images/p1.jpg" alt="placecards">
+            <img src="images/p1.WEBP" alt="placecards">
             <p>PLACE CARDS</p>
         </a>
 
         <!-- 作品06 -->
         <a href="tablenumbers.html" class="work-item">
-            <img src="images2/number1.png" alt="tablenumbers">
+            <img src="images/number1.WEBP" alt="tablenumbers">
             <p>TABLE NUMBERS</p>
         </a>
 
@@ -106,16 +106,30 @@
 
 </section>
 
+
 <div class="welcome-bottom">
 
   <div class="wedding-slider" id="wedding-slider">
     <div class="wedding-track">
 
-      <img src="images/paper01.png" alt="paper Day 01">
-      <img src="images/paper02.jpg" alt="paper Day 02">
-      <img src="images/paper03.jpg" alt="paper Day 03">
-      <img src="images/paper04.jpg" alt="paper Day 04">
-      <img src="images/paper05.jpg" alt="paper Day 05">
+      <img src="images/paper01.WEBP" alt="Wedding Day 01">
+      <img src="images/paper02.WEBP" alt="Wedding Day 02">
+      <img src="images/paper03.WEBP" alt="Wedding Day 03">
+      <img src="images/paper04.WEBP" alt="Wedding Day 04">
+      <img src="images/paper05.WEBP" alt="Wedding Day 05">
+      <img src="images/paper06.WEBP" alt="Wedding Day 06">
+      <img src="images/paper07.WEBP" alt="Wedding Day 07">
+      <img src="images/paper08.WEBP" alt="Wedding Day 08">
+      <img src="images/paper09.WEBP" alt="Wedding Day 09">
+      <img src="images/paper10.WEBP" alt="Wedding Day 10">
+      <img src="images/paper11.WEBP" alt="Wedding Day 11">
+      <img src="images/paper12.WEBP" alt="Wedding Day 12">
+      <img src="images/paper13.WEBP" alt="Wedding Day 13">
+      <img src="images/paper14.WEBP" alt="Wedding Day 14">
+      <img src="images/paper15.WEBP" alt="Wedding Day 15">
+      <img src="images/paper16.WEBP" alt="Wedding Day 16">
+      <img src="images/paper17.WEBP" alt="Wedding Day 17">
+      <img src="images/paper18.WEBP" alt="Wedding Day 18">
 
     </div>
   </div>
@@ -198,7 +212,7 @@
 <section class="fade-up">
 
     <img
-        src="images/about02.png"
+        src="images/about02.WEBP"
         alt=""
         class="bottom-image">
 
@@ -347,28 +361,35 @@ document.addEventListener("DOMContentLoaded", () => {
   const track = slider.querySelector(".wedding-track");
   if (!track) return;
 
-  const originals = [...track.querySelectorAll("img")]
-    .map(img => img.cloneNode(true));
+  const originals = [...track.querySelectorAll("img")];
+
+  if (originals.length === 0) return;
 
   let loopWidth = 0;
   let isTouching = false;
   let resumeTimer;
   let resizeTimer;
+  let scrollBuffer = 0;
 
   const speed = 0.3;
 
+  // スライダーの初期設定
   function setupSlider() {
 
-    track.innerHTML = "";
+    track.replaceChildren(...originals);
 
-    // 写真を3セット並べる
-    for (let i = 0; i < 3; i++) {
+    // 写真を複製する
+    for (let i = 0; i < 2; i++) {
+
       originals.forEach(img => {
-        track.appendChild(img.cloneNode(true));
+        const clone = img.cloneNode(true);
+        clone.setAttribute("aria-hidden", "true");
+        track.appendChild(clone);
       });
+
     }
 
-    // 1セット分の正確な幅を取得
+    // 1セット分の幅を計算
     const first = track.children[0];
     const next = track.children[originals.length];
 
@@ -378,70 +399,120 @@ document.addEventListener("DOMContentLoaded", () => {
       next.getBoundingClientRect().left -
       first.getBoundingClientRect().left;
 
-    // 画面幅が広い場合はさらに複製
+    if (loopWidth <= 0) return;
+
+    // 画面幅に合わせて写真を追加
     while (
       track.scrollWidth <
       loopWidth + slider.clientWidth + 100
     ) {
+
       originals.forEach(img => {
-        track.appendChild(img.cloneNode(true));
+        const clone = img.cloneNode(true);
+        clone.setAttribute("aria-hidden", "true");
+        track.appendChild(clone);
       });
+
     }
 
     slider.scrollLeft = 0;
+    scrollBuffer = 0;
+
   }
 
+  // 自動スクロール
   function autoScroll() {
 
     if (!isTouching && loopWidth > 0) {
 
-      slider.scrollLeft += speed;
+      scrollBuffer += speed;
 
-      if (slider.scrollLeft >= loopWidth) {
-        slider.scrollLeft -= loopWidth;
+      if (scrollBuffer >= 1) {
+
+        const move = Math.floor(scrollBuffer);
+        scrollBuffer -= move;
+
+        let nextPosition = slider.scrollLeft + move;
+
+        // 先頭に戻して無限ループ
+        if (nextPosition >= loopWidth) {
+          nextPosition = nextPosition % loopWidth;
+        }
+
+        slider.scrollLeft = nextPosition;
+
       }
 
     }
 
     requestAnimationFrame(autoScroll);
+
   }
 
+  // スマホで写真に触れたとき
   slider.addEventListener("touchstart", () => {
+
     isTouching = true;
     clearTimeout(resumeTimer);
+
   }, { passive: true });
 
-  slider.addEventListener("touchend", () => {
+  // 指を離したとき
+  function resumeScroll() {
+
     clearTimeout(resumeTimer);
 
     resumeTimer = setTimeout(() => {
+
       isTouching = false;
+      scrollBuffer = 0;
+
     }, 1500);
 
-  }, { passive: true });
+  }
 
-  slider.addEventListener("touchcancel", () => {
-    isTouching = false;
-  }, { passive: true });
-
-  window.addEventListener("resize", () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(setupSlider, 200);
+  slider.addEventListener("touchend", resumeScroll, {
+    passive: true
   });
 
-  // 写真の読み込み完了後に幅を計算
+  slider.addEventListener("touchcancel", resumeScroll, {
+    passive: true
+  });
+
+  // 画面サイズが変わったとき
+  window.addEventListener("resize", () => {
+
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(setupSlider, 200);
+
+  });
+
+  // 写真の読み込み完了後に開始
   Promise.all(
+
     originals.map(img => {
+
       if (img.complete) return Promise.resolve();
 
       return new Promise(resolve => {
-        img.onload = resolve;
-        img.onerror = resolve;
+
+        img.addEventListener("load", resolve, {
+          once: true
+        });
+
+        img.addEventListener("error", resolve, {
+          once: true
+        });
+
       });
+
     })
+
   ).then(() => {
+
     setupSlider();
     requestAnimationFrame(autoScroll);
+
   });
 
 });

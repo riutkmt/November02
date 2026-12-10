@@ -66,19 +66,19 @@
 
         <!-- 作品01 -->
         <a href="weddingbouquet-en.html" class="work-item">
-            <img src="images/bouquet1.png" alt="Weddingbouquet">
+            <img src="images/bouquet1.WEBP" alt="Weddingbouquet">
             <p>WEDDING BOUQUET & BOUTONNIERE</p>
         </a>
 
         <!-- 作品02 -->
         <a href="entertainment-en.html" class="work-item">
-            <img src="images/enter.png" alt="Weddingbouquet">
+            <img src="images/enter.WEBP" alt="Weddingbouquet">
             <p>ENTERTAINMENT BOARD</p>
         </a>
 
         <!-- 作品03 -->
         <a href="postcard-en.html" class="work-item">
-            <img src="images/enterpost.jpg" alt="Postcard">
+            <img src="images/enterpost.WEBP" alt="Postcard">
             <p>WEDDING ANNIVERSARY POSTCARD</p>
         </a>
 
@@ -93,11 +93,19 @@
   <div class="wedding-slider" id="wedding-slider">
     <div class="wedding-track">
 
-      <img src="images/other1.png" alt="Wedding Day 01">
-      <img src="images/other02.jpg" alt="Wedding Day 02">
-      <img src="images/other03.jpg" alt="Wedding Day 03">
-      <img src="images/other04.jpg" alt="Wedding Day 04">
-      <img src="images/other05.jpg" alt="Wedding Day 05">
+      <img src="images/other1.WEBP" alt="Wedding Day 01">
+      <img src="images/other2.WEBP" alt="Wedding Day 02">
+      <img src="images/other3.WEBP" alt="Wedding Day 03">
+      <img src="images/other4.WEBP" alt="Wedding Day 04">
+      <img src="images/other5.WEBP" alt="Wedding Day 05">
+      <img src="images/other6.WEBP" alt="Wedding Day 06">
+      <img src="images/other7.WEBP" alt="Wedding Day 07">
+      <img src="images/other8.WEBP" alt="Wedding Day 08">
+      <img src="images/other9.WEBP" alt="Wedding Day 09">
+      <img src="images/other10.WEBP" alt="Wedding Day 10">
+      <img src="images/other11.WEBP" alt="Wedding Day 10">
+      <img src="images/other12.WEBP" alt="Wedding Day 10">
+      <img src="images/other13.WEBP" alt="Wedding Day 10">
 
     </div>
   </div>
@@ -177,7 +185,7 @@
 <section class="fade-up">
 
     <img
-        src="images/about02.png"
+        src="images/about02.WEBP"
         alt=""
         class="bottom-image">
 
@@ -326,28 +334,35 @@ document.addEventListener("DOMContentLoaded", () => {
   const track = slider.querySelector(".wedding-track");
   if (!track) return;
 
-  const originals = [...track.querySelectorAll("img")]
-    .map(img => img.cloneNode(true));
+  const originals = [...track.querySelectorAll("img")];
+
+  if (originals.length === 0) return;
 
   let loopWidth = 0;
   let isTouching = false;
   let resumeTimer;
   let resizeTimer;
+  let scrollBuffer = 0;
 
   const speed = 0.3;
 
+  // スライダーの初期設定
   function setupSlider() {
 
-    track.innerHTML = "";
+    track.replaceChildren(...originals);
 
-    // 写真を3セット並べる
-    for (let i = 0; i < 3; i++) {
+    // 写真を複製する
+    for (let i = 0; i < 2; i++) {
+
       originals.forEach(img => {
-        track.appendChild(img.cloneNode(true));
+        const clone = img.cloneNode(true);
+        clone.setAttribute("aria-hidden", "true");
+        track.appendChild(clone);
       });
+
     }
 
-    // 1セット分の正確な幅を取得
+    // 1セット分の幅を計算
     const first = track.children[0];
     const next = track.children[originals.length];
 
@@ -357,70 +372,120 @@ document.addEventListener("DOMContentLoaded", () => {
       next.getBoundingClientRect().left -
       first.getBoundingClientRect().left;
 
-    // 画面幅が広い場合はさらに複製
+    if (loopWidth <= 0) return;
+
+    // 画面幅に合わせて写真を追加
     while (
       track.scrollWidth <
       loopWidth + slider.clientWidth + 100
     ) {
+
       originals.forEach(img => {
-        track.appendChild(img.cloneNode(true));
+        const clone = img.cloneNode(true);
+        clone.setAttribute("aria-hidden", "true");
+        track.appendChild(clone);
       });
+
     }
 
     slider.scrollLeft = 0;
+    scrollBuffer = 0;
+
   }
 
+  // 自動スクロール
   function autoScroll() {
 
     if (!isTouching && loopWidth > 0) {
 
-      slider.scrollLeft += speed;
+      scrollBuffer += speed;
 
-      if (slider.scrollLeft >= loopWidth) {
-        slider.scrollLeft -= loopWidth;
+      if (scrollBuffer >= 1) {
+
+        const move = Math.floor(scrollBuffer);
+        scrollBuffer -= move;
+
+        let nextPosition = slider.scrollLeft + move;
+
+        // 先頭に戻して無限ループ
+        if (nextPosition >= loopWidth) {
+          nextPosition = nextPosition % loopWidth;
+        }
+
+        slider.scrollLeft = nextPosition;
+
       }
 
     }
 
     requestAnimationFrame(autoScroll);
+
   }
 
+  // スマホで写真に触れたとき
   slider.addEventListener("touchstart", () => {
+
     isTouching = true;
     clearTimeout(resumeTimer);
+
   }, { passive: true });
 
-  slider.addEventListener("touchend", () => {
+  // 指を離したとき
+  function resumeScroll() {
+
     clearTimeout(resumeTimer);
 
     resumeTimer = setTimeout(() => {
+
       isTouching = false;
+      scrollBuffer = 0;
+
     }, 1500);
 
-  }, { passive: true });
+  }
 
-  slider.addEventListener("touchcancel", () => {
-    isTouching = false;
-  }, { passive: true });
-
-  window.addEventListener("resize", () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(setupSlider, 200);
+  slider.addEventListener("touchend", resumeScroll, {
+    passive: true
   });
 
-  // 写真の読み込み完了後に幅を計算
+  slider.addEventListener("touchcancel", resumeScroll, {
+    passive: true
+  });
+
+  // 画面サイズが変わったとき
+  window.addEventListener("resize", () => {
+
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(setupSlider, 200);
+
+  });
+
+  // 写真の読み込み完了後に開始
   Promise.all(
+
     originals.map(img => {
+
       if (img.complete) return Promise.resolve();
 
       return new Promise(resolve => {
-        img.onload = resolve;
-        img.onerror = resolve;
+
+        img.addEventListener("load", resolve, {
+          once: true
+        });
+
+        img.addEventListener("error", resolve, {
+          once: true
+        });
+
       });
+
     })
+
   ).then(() => {
+
     setupSlider();
     requestAnimationFrame(autoScroll);
+
   });
 
 });
