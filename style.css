@@ -1617,3 +1617,39 @@ button {
     }
 
 }
+
+/* 作品写真が奇数枚の場合は最後の写真を中央配置 */
+
+@media (min-width: 702px) {
+
+    .poster-gallery > :last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+        width: calc((100% - 20px) / 2);
+        justify-self: center;
+    }
+
+}
+
+/* WEDDING SLIDER 修正 */
+
+.welcome-bottom .wedding-slider {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.welcome-bottom .wedding-track img {
+    width: auto;
+    max-width: none;
+    height: 280px;
+    margin-bottom: 0;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+@media (max-width: 701px) {
+
+    .welcome-bottom .wedding-track img {
+        height: 180px;
+    }
+
+}
