@@ -315,3 +315,201 @@ if (
 
 }
 
+
+// =====================
+// RELATED WORKS SLIDER
+// =====================
+
+function initRelatedWorks() {
+
+    document.querySelectorAll(".related-works").forEach(section => {
+
+        const viewport =
+            section.querySelector(".related-viewport");
+
+        const items = Array.from(
+            section.querySelectorAll(".related-item")
+        );
+
+        const pagination =
+            section.querySelector(".related-pagination");
+
+        if (!viewport || !pagination || !items.length) return;
+
+        let currentIndex = 0;
+
+
+        // お花のマークを自動生成
+
+        pagination.replaceChildren();
+
+        items.forEach((item, index) => {
+
+            const dot = document.createElement("button");
+
+            dot.type = "button";
+
+            dot.className = "related-dot";
+
+            dot.setAttribute(
+                "aria-label",
+                `${index + 1}番目の作品を表示`
+            );
+
+            dot.addEventListener("click", () => {
+
+                goToSlide(index);
+
+            });
+
+            pagination.appendChild(dot);
+
+        });
+
+
+        const dots =
+            pagination.querySelectorAll(".related-dot");
+
+
+        // お花の開花状態を更新
+
+        function updateDisplay() {
+
+            dots.forEach((dot, index) => {
+
+                if (index === currentIndex) {
+
+                    dot.classList.add("active");
+
+                    dot.setAttribute("aria-current", "true");
+
+                } else {
+
+                    dot.classList.remove("active");
+
+                    dot.removeAttribute("aria-current");
+
+                }
+
+            });
+
+        }
+
+
+        // お花を押したときの移動
+
+        function goToSlide(index) {
+
+            const item = items[index];
+
+            const viewportRect =
+                viewport.getBoundingClientRect();
+
+            const itemRect =
+                item.getBoundingClientRect();
+
+            const target =
+                viewport.scrollLeft
+                + itemRect.left
+                - viewportRect.left
+                - (viewport.clientWidth - itemRect.width) / 2;
+
+            viewport.scrollTo({
+
+                left: target,
+
+                behavior: window.matchMedia(
+                    "(prefers-reduced-motion: reduce)"
+                ).matches ? "auto" : "smooth"
+
+            });
+
+        }
+
+
+        // スワイプしたときの処理
+
+        function syncCurrentSlide() {
+
+            const rect =
+                viewport.getBoundingClientRect();
+
+            const center =
+                rect.left + rect.width / 2;
+
+            let closest = Infinity;
+
+            items.forEach((item, index) => {
+
+                const itemRect =
+                    item.getBoundingClientRect();
+
+                const distance = Math.abs(
+                    itemRect.left
+                    + itemRect.width / 2
+                    - center
+                );
+
+                if (distance < closest) {
+
+                    closest = distance;
+
+                    currentIndex = index;
+
+                }
+
+            });
+
+            updateDisplay();
+
+        }
+
+
+        viewport.addEventListener(
+            "scroll",
+            syncCurrentSlide,
+            { passive: true }
+        );
+
+        window.addEventListener(
+            "resize",
+            syncCurrentSlide
+        );
+
+
+        // お花の画像を事前に読み込む
+
+        const flowerBefore = new Image();
+
+        flowerBefore.src =
+            "images/flower-before.svg";
+
+        const flowerAfter = new Image();
+
+        flowerAfter.src =
+            "images/flower-after.svg";
+
+
+        // 初期表示
+
+        syncCurrentSlide();
+
+    });
+
+}
+
+
+// HTMLの読み込み後に実行
+
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        initRelatedWorks
+    );
+
+} else {
+
+    initRelatedWorks();
+
+}
